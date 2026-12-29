@@ -18,6 +18,9 @@ URL_AUTHORIZE: Final = "https://raindrop.io/oauth/authorize"
 URL_ACCESS_TOKEN: Final = "https://raindrop.io/oauth/access_token"
 URL_REFRESH: Final = "https://raindrop.io/oauth/access_token"
 
+# Seconds to wait for a connection, and for the server to send data, before giving up
+DEFAULT_TIMEOUT: Final = 30.0
+
 
 class API:
     """Provides communication to the Raindrop.io API server.
@@ -28,6 +31,9 @@ class API:
             which case the client_id and client_secret must also be provided.
 
         token_type: Token type to be used on behalf of an oAuth connection.
+
+        timeout: Seconds to wait for a connection, and for the server to send data, before raising
+            a requests.exceptions.Timeout. Use None to wait forever.
 
     Examples:
         Can either be used directly as a context manager:
@@ -49,12 +55,14 @@ class API:
         client_id: str | None = None,
         client_secret: str | None = None,
         token_type: str = "Bearer",
+        timeout: float | None = DEFAULT_TIMEOUT,
     ) -> None:
         """Instantiate an API connection to Raindrop using the token (and optional client information) provided."""
         self.token = token
         self.client_id = client_id
         self.client_secret = client_secret
         self.token_type = token_type
+        self.timeout = timeout
         self.session = None
 
         # If rate limiting is in effect, set here (UNTESTED!)
@@ -165,7 +173,7 @@ class API:
             :class:`requests.Response` object.
         """
         assert self.session
-        ret = self.session.get(url, headers=self._request_headers_json(), params=params)
+        ret = self.session.get(url, headers=self._request_headers_json(), params=params, timeout=self.timeout)
         self._on_resp(ret)
         return ret
 
@@ -183,7 +191,7 @@ class API:
         json = self._to_json(json)
 
         assert self.session
-        ret = self.session.put(url, headers=self._request_headers_json(), data=json)
+        ret = self.session.put(url, headers=self._request_headers_json(), data=json, timeout=self.timeout)
         self._on_resp(ret)
         return ret
 
@@ -200,7 +208,7 @@ class API:
         """
         json = self._to_json(json)
         assert self.session
-        ret = self.session.post(url, headers=self._request_headers_json(), data=json)
+        ret = self.session.post(url, headers=self._request_headers_json(), data=json, timeout=self.timeout)
         self._on_resp(ret)
         return ret
 
