@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Requests now time out after 30 seconds instead of waiting forever. Change it with `API(token, timeout=...)`.
+
 ## 0.4.7 - 2025-12-07
 
 - SECURITY: Update `urllib3` to 2.6 based on CVE-2025-66471 (high severity).
