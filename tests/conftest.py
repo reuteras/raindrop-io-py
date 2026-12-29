@@ -12,5 +12,9 @@ dotenv.load_dotenv()
 
 @pytest.fixture
 def api():
-    """Fixture to return a valid API instance."""
-    yield API(os.environ["RAINDROP_TOKEN"])
+    """Fixture to return an API instance.
+
+    The tests replay VCR cassettes, which have the Authorization header filtered out, so no real
+    token is needed. Set RAINDROP_TOKEN only to record new cassettes.
+    """
+    yield API(os.environ.get("RAINDROP_TOKEN", "dummy"))

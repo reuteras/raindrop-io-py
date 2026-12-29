@@ -161,6 +161,7 @@
 
 ```python
 from raindropiopy import version
+
 print(version())
 ```
 
